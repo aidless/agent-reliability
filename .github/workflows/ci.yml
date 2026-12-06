@@ -35,6 +35,8 @@ jobs:
         python-version: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -66,6 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           path: platform
 
       # 钉到 runs/ 里记录的 commit——而不是跟着上游 main 走。
@@ -85,18 +88,21 @@ jobs:
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           repository: aidless/mcp-guard
           ref: ${{ steps.pin.outputs.mcp_guard }}
           path: _deps/mcp-guard
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           repository: aidless/auditable-llm-eval
           ref: ${{ steps.pin.outputs.auditable }}
           path: _deps/auditable-llm-eval
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           repository: aidless/agent-redteam
           ref: ${{ steps.pin.outputs.redteam }}
           path: _deps/agent-redteam
@@ -175,10 +181,12 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           path: platform
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           repository: aidless/mcp-guard
           path: _deps/mcp-guard
 
