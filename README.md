@@ -26,7 +26,7 @@
 ```bash
 cd agent-reliability
 python3 -m unittest discover -s tests   # 60 passed
-python3 contracts/validate.py --all     # 16 个 run 全过
+python3 contracts/validate.py --all     # 10 个 run 全过
 python3 scripts/mutation_control.py     # 16/16 变异被抓
 ```
 
