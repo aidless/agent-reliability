@@ -1,0 +1,21 @@
+{
+  "date": "2027-01-01",
+  "rules_version": "e9cad1cddb20d761",
+  "upstream_revisions": {
+    "mcp-guard": "8fe46ed0532f202278982db9ab53dcca90ed4260",
+    "auditable-llm-eval": "fee163e1b943bf67083f4673d6fa3c01a80a5a86"
+  },
+  "fixtures": {
+    "tools.example.json": "570a9977ed4134070411bcf52497d9d6d8fc0224ad361a52562cf002830f4301",
+    "tools.drifted.json": "361d0ab5e60768d7433cd521653bc43cd307956c573eba50c414e902bc490e7d",
+    "joint_eval_dataset.jsonl": "359e153a5db71bc6b79bcc80c1be7d5238d15a30f1e9f697b6947aeb4d02c03b",
+    "joint_eval_predictions.jsonl": "e68a20993707ee85d34ed6e608ebf563b695ba484840d06b1d8ac35c4e343ab3"
+  },
+  "offline_verdicts": [
+    "INCOMPLETE",
+    "BLOCK",
+    "BLOCK"
+  ],
+  "drift_rule": "R1-drift-with-hit-change",
+  "scope": "Three local fixture checks only. No model calls or attack coverage run."
+}

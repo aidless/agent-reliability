@@ -171,7 +171,7 @@ jobs:
         working-directory: platform
         run: python scripts/scan_real_corpus.py --mcp-guard-repo ../_deps/mcp-guard --fail-if-flagged
 
-  # 非阻塞告警：上游 main 的规则包变了，说明 runs/ 里的产物已经过期。
+  # 非阻塞告警：上游 main 的规则包变了，说明 最近一次离线复核的规则已经过期。
   # 这个 job 红掉不影响 CI 结论，只是提醒"该重跑三连跑了"。
   upstream-drift:
     name: upstream-drift (non-blocking)
@@ -195,13 +195,13 @@ jobs:
         run: |
           python - <<'PY'
           import hashlib, json, pathlib, sys
-          recorded = json.load(open("runs/20261028-r2-joint/meta.json"))["rules_version"]
+          recorded = json.load(open("reports/rules-baseline.json"))["rules_version"]
           actual = hashlib.sha256(
               pathlib.Path("../_deps/mcp-guard/guard/rules.py").read_bytes()
           ).hexdigest()[:16]
           print(f"recorded={recorded} actual={actual} same={recorded == actual}")
           if recorded != actual:
-              print("::warning title=上游规则包已变化::runs/ 里的产物已过期，"
-                    "按 baseline.md 重跑三连跑并更新 meta.json")
+              print("::warning title=上游规则包已变化::规则版本已变化，"
+                    "按 baseline.md 重跑三连跑并更新 reports/rules-baseline.json")
               sys.exit(1)
           PY
