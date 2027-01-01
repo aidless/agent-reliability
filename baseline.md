@@ -79,3 +79,19 @@
 - `73.68%` 是 **in-distribution**（规则照着写的 19 条毒用例），`2.00%` 是 **out-of-distribution**（50 条公开提示注入载荷塞进 53 个真实工具）。两个数不可相加、不可只报一个。
 - `changed_hits` 比的是 `(规则 id, 命中文本)`，命中文本由 `scan_text` 截断到 80 字符。
   理论上存在"改在 80 字符之后"的漏报——当前未构造出该用例，属已知未验证边界。
+
+## 2027-01-01 规则复核
+
+[当前规则快照](reports/rules-baseline.json) 用于检查上游变化。历史复现实验继续使用原来的提交和产物。三个固定样例依次得到 `INCOMPLETE`、`BLOCK`、`BLOCK`，最后一项命中 `R1-drift-with-hit-change`。本次只验证离线工具定义和已有预测，不涉及新模型或攻击覆盖率评测。
+
+把两个上游仓库检出到快照中的提交，在项目根目录设置 `MCP_GUARD_REPO` 与 `AUDITABLE_REPO` 指向对应目录。使用新的唯一前缀复核，避免覆盖旧记录。
+
+```bash
+prefix="offline-$(date +%s)"
+python3 run.py --tools config/tools.example.json --no-baseline --run-id "$prefix-r1"
+python3 run.py --tools config/tools.example.json --dataset config/joint_eval_dataset.jsonl --predictions config/joint_eval_predictions.jsonl --baseline-run "$prefix-r1" --run-id "$prefix-r2"
+python3 run.py --tools config/tools.drifted.json --dataset config/joint_eval_dataset.jsonl --predictions config/joint_eval_predictions.jsonl --baseline-run "$prefix-r2" --run-id "$prefix-r3"
+python3 contracts/validate.py "runs/$prefix-r1" "runs/$prefix-r2" "runs/$prefix-r3"
+```
+
+核对每次的 `joint_verdict.json` 和 `meta.json`，确认样例哈希、规则版本和判决后再更新快照。

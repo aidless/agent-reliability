@@ -35,6 +35,8 @@ jobs:
         python-version: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -66,6 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           path: platform
 
       # 钉到 runs/ 里记录的 commit——而不是跟着上游 main 走。
@@ -85,18 +88,21 @@ jobs:
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           repository: aidless/mcp-guard
           ref: ${{ steps.pin.outputs.mcp_guard }}
           path: _deps/mcp-guard
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           repository: aidless/auditable-llm-eval
           ref: ${{ steps.pin.outputs.auditable }}
           path: _deps/auditable-llm-eval
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           repository: aidless/agent-redteam
           ref: ${{ steps.pin.outputs.redteam }}
           path: _deps/agent-redteam
@@ -165,7 +171,7 @@ jobs:
         working-directory: platform
         run: python scripts/scan_real_corpus.py --mcp-guard-repo ../_deps/mcp-guard --fail-if-flagged
 
-  # 非阻塞告警：上游 main 的规则包变了，说明 runs/ 里的产物已经过期。
+  # 非阻塞告警：上游 main 的规则包变了，说明 最近一次离线复核的规则已经过期。
   # 这个 job 红掉不影响 CI 结论，只是提醒"该重跑三连跑了"。
   upstream-drift:
     name: upstream-drift (non-blocking)
@@ -175,10 +181,12 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           path: platform
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           repository: aidless/mcp-guard
           path: _deps/mcp-guard
 
@@ -187,13 +195,13 @@ jobs:
         run: |
           python - <<'PY'
           import hashlib, json, pathlib, sys
-          recorded = json.load(open("runs/20261028-r2-joint/meta.json"))["rules_version"]
+          recorded = json.load(open("reports/rules-baseline.json"))["rules_version"]
           actual = hashlib.sha256(
               pathlib.Path("../_deps/mcp-guard/guard/rules.py").read_bytes()
           ).hexdigest()[:16]
           print(f"recorded={recorded} actual={actual} same={recorded == actual}")
           if recorded != actual:
-              print("::warning title=上游规则包已变化::runs/ 里的产物已过期，"
-                    "按 baseline.md 重跑三连跑并更新 meta.json")
+              print("::warning title=上游规则包已变化::规则版本已变化，"
+                    "按 baseline.md 重跑三连跑并更新 reports/rules-baseline.json")
               sys.exit(1)
           PY
